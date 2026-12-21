@@ -11,6 +11,7 @@ find_package(HPX REQUIRED)
 add_library(llama-hpx-engine STATIC
     engine.cpp
     hpx_runtime.cpp
+    session_parts.cpp
     trace.cpp)
 target_compile_features(llama-hpx-engine PUBLIC cxx_std_17)
 target_include_directories(llama-hpx-engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -33,6 +34,12 @@ target_link_libraries(${TARGET}
 if(LLAMA_TOOLS_INSTALL)
     install(TARGETS ${TARGET} RUNTIME)
 endif()
+
+# Unit test for the session range parts (session_parts.cpp): no model,
+# no HPX. Built by default; not installed.
+add_executable(llama-hpx-session-parts-test session_parts_test.cpp session_parts.cpp)
+target_compile_features(llama-hpx-session-parts-test PRIVATE cxx_std_17)
+target_link_libraries(llama-hpx-session-parts-test PRIVATE llama)
 
 # M2e: minimal in-process smoke client. Proves the llama-hpx-engine
 # static library is usable from a non-gate consumer that only sees the
